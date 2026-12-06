@@ -1,0 +1,400 @@
+---
+
+#### File 2: `index.html` (GitHub Pages Showcase & Interactive Waveform Preview)
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceGuard AI (Rec-999.) — On-Device Neural Voice Recorder</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f1829;
+      --card: #162238;
+      --border: #233554;
+      --cyan: #00e5ff;
+      --emerald: #10e89a;
+      --amber: #ffb74d;
+      --crimson: #ff4d6d;
+      --text: #f3f7ff;
+      --muted: #93a6c8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #0d1f3c 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand h1 { font-size: 1.35rem; letter-spacing: 0.2px; }
+    .brand span {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 1.4px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.92; }
+    .btn-primary { background: var(--cyan); color: var(--bg); }
+    .btn-outline { background: var(--card); color: var(--text); border-color: var(--border); }
+
+    .hero {
+      margin-top: 42px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 232, 154, 0.12);
+      border: 1px solid rgba(16, 232, 154, 0.4);
+      color: var(--emerald);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin-bottom: 24px;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .visualizer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .viz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+    }
+
+    .viz-status { color: var(--emerald); font-weight: 700; letter-spacing: 0.8px; }
+    .viz-nr { color: var(--cyan); font-weight: 600; }
+
+    canvas {
+      width: 100%;
+      height: 130px;
+      display: block;
+      background: rgba(7, 13, 25, 0.55);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: rgba(0, 229, 255, 0.16);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .grid {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 1.02rem;
+      margin-bottom: 8px;
+      color: var(--cyan);
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .code-box {
+      margin-top: 42px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .code-box h3 { margin-bottom: 10px; font-size: 1.05rem; }
+
+    pre {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      color: var(--emerald);
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">VG</div>
+        <div>
+          <h1>VoiceGuard AI <small style="color:var(--muted);font-weight:500;">(Rec-999.)</small></h1>
+          <span>On-Device Neural + DSP Voice Studio</span>
+        </div>
+      </div>
+      <a class="btn btn-outline" href="https://github.com/diptarafderr/Rec-999." target="_blank" rel="noopener">
+        View on GitHub
+      </a>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="pill">● 100% Offline Audio Processing • Android APK</div>
+        <h2>Studio-clear voice recordings. Zero background noise.</h2>
+        <p>
+          Built in Kotlin &amp; Jetpack Compose, VoiceGuard AI pairs dual-stage DTLN neural
+          noise suppression (ONNX Runtime) with an automatic STFT Wiener DSP fallback—capturing
+          both cleaned and raw 16 kHz WAV tracks in real time.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/diptarafderr/Rec-999./actions" target="_blank" rel="noopener">
+            Download CI APK
+          </a>
+          <a class="btn btn-outline" href="#build">Build Locally</a>
+        </div>
+      </div>
+
+      <div class="visualizer-card">
+        <div class="viz-top">
+          <span class="viz-status" id="vizLabel">● DTLN NEURAL AI ACTIVE</span>
+          <span class="viz-nr" id="vizNr">NR: -16.4 dB</span>
+        </div>
+        <canvas id="waveCanvas" width="420" height="130"></canvas>
+        <div class="mode-row">
+          <button class="mode-btn active" onclick="setMode('neural', this)">Auto AI</button>
+          <button class="mode-btn" onclick="setMode('dsp', this)">DSP Wiener</button>
+          <button class="mode-btn" onclick="setMode('raw', this)">Raw Mic</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>DTLN Neural + Watchdog</h3>
+        <p>Runs dual-stage ONNX speech enhancement per 8 ms hop with automatic latency watchdog fallback to DSP if CPU load spikes.</p>
+      </div>
+      <div class="card">
+        <h3>STFT Wiener DSP Fallback</h3>
+        <p>Zero-dependency 512-point Radix-2 FFT, 85 Hz Butterworth high-pass filter, and decision-directed SNR gain smoothing.</p>
+      </div>
+      <div class="card">
+        <h3>Dual WAV &amp; A/B Player</h3>
+        <p>Streams both Cleaned and Original 16-bit PCM WAV files to disk and switches A/B playback live without losing seek position.</p>
+      </div>
+      <div class="card">
+        <h3>Keystore + OpenAI BYOK</h3>
+        <p>Optional cloud transcription using your own OpenAI API key encrypted locally inside Android Keystore (AES-256-GCM).</p>
+      </div>
+    </section>
+
+    <section class="code-box" id="build">
+      <h3>Quick Build &amp; Install</h3>
+      <pre><code>git clone https://github.com/diptarafderr/Rec-999..git
+cd Rec-999.
+bash scripts/fetch_dtln_models.sh
+bash scripts/init_wrapper.sh
+./gradlew testDebugUnitTest assembleDebug</code></pre>
+    </section>
+
+    <footer>
+      <span>Built by <a href="https://github.com/diptarafderr" target="_blank" rel="noopener">Dip Tarafder</a></span>
+      <span>Package: <code>com.voiceguard.ai</code> • Min SDK 26 • Target SDK 36</span>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("waveCanvas");
+    const ctx = canvas.getContext("2d");
+    const vizLabel = document.getElementById("vizLabel");
+    const vizNr = document.getElementById("vizNr");
+    let currentMode = "neural";
+    let phase = 0;
+
+    function setMode(mode, btn) {
+      currentMode = mode;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (mode === "neural") {
+        vizLabel.textContent = "● DTLN NEURAL AI ACTIVE";
+        vizLabel.style.color = "#10e89a";
+        vizNr.textContent = "NR: -16.4 dB";
+      } else if (mode === "dsp") {
+        vizLabel.textContent = "● STFT WIENER DSP FALLBACK";
+        vizLabel.style.color = "#ffb74d";
+        vizNr.textContent = "NR: -12.1 dB";
+      } else {
+        vizLabel.textContent = "● RAW MICROPHONE BYPASS";
+        vizLabel.style.color = "#93a6c8";
+        vizNr.textContent = "NR: 0.0 dB";
+      }
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const bars = 38;
+      const slot = w / bars;
+      const barW = slot * 0.56;
+      const mid = h / 2;
+
+      for (let i = 0; i < bars; i++) {
+        const speechEnv = Math.exp(-Math.pow((i - 18) / 8, 2));
+        const rawNoise = 0.22 + 0.16 * Math.sin(phase * 1.9 + i * 0.8);
+        const rawAmp = Math.min(0.92, rawNoise + speechEnv * (0.45 + 0.25 * Math.sin(phase * 2.4 + i * 0.4)));
+        const cleanAmp = currentMode === "raw"
+          ? rawAmp
+          : Math.max(0.05, speechEnv * (0.55 + 0.28 * Math.sin(phase * 2.4 + i * 0.4)) + (currentMode === "dsp" ? 0.05 : 0.01));
+
+        const x = i * slot + (slot - barW) / 2;
+
+        // Raw noise halo
+        ctx.fillStyle = "rgba(147, 166, 200, 0.24)";
+        const rawH = rawAmp * (h * 0.82);
+        ctx.beginPath();
+        ctx.roundRect(x, mid - rawH / 2, barW, rawH, 4);
+        ctx.fill();
+
+        // Cleaned voice bar
+        ctx.fillStyle = currentMode === "neural" ? "#10e89a" : currentMode === "dsp" ? "#00e5ff" : "#ffb74d";
+        const cleanH = cleanAmp * (h * 0.82);
+        ctx.beginPath();
+        ctx.roundRect(x, mid - cleanH / 2, barW, cleanH, 4);
+        ctx.fill();
+      }
+      phase += 0.06;
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>
