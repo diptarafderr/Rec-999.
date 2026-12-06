@@ -1,0 +1,56 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "VoiceGuard: Init Gradle Wrapper (8.13)",
+      "type": "shell",
+      "command": "bash scripts/init_wrapper.sh",
+      "windows": {
+        "command": "powershell -ExecutionPolicy Bypass -File scripts/init_wrapper.ps1"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "VoiceGuard: Fetch DTLN ONNX Models",
+      "type": "shell",
+      "command": "bash scripts/fetch_dtln_models.sh",
+      "windows": {
+        "command": "powershell -ExecutionPolicy Bypass -File scripts/fetch_dtln_models.ps1"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "VoiceGuard: Run Unit Tests",
+      "type": "shell",
+      "command": "if [ -x ./gradlew ]; then ./gradlew testDebugUnitTest; else gradle testDebugUnitTest; fi",
+      "windows": {
+        "command": "if (Test-Path .\\gradlew.bat) { .\\gradlew.bat testDebugUnitTest } else { gradle testDebugUnitTest }"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "VoiceGuard: Build Debug APK",
+      "type": "shell",
+      "command": "if [ -x ./gradlew ]; then ./gradlew assembleDebug; else gradle assembleDebug; fi",
+      "windows": {
+        "command": "if (Test-Path .\\gradlew.bat) { .\\gradlew.bat assembleDebug } else { gradle assembleDebug }"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "VoiceGuard: Install & Launch on Device",
+      "type": "shell",
+      "command": "adb install -r app/build/outputs/apk/debug/app-debug.apk && adb shell monkey -p com.voiceguard.ai.debug -c android.intent.category.LAUNCHER 1",
+      "dependsOn": "VoiceGuard: Build Debug APK",
+      "problemMatcher": []
+    }
+  ]
+}
